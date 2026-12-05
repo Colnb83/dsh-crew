@@ -1,78 +1,169 @@
 # dsh-crew
 
-A DeepSeek Harness add-on that gives DSH a team of agents, the way Paperclip has one:
+An add-on for DeepSeek Harness (DSH) that gives it a team of agents, the way Paperclip has one. You stay in DSH; a **Crew** entry appears in its sidebar.
 
-- **Org chart.** Named agents, each with a role, a boss, the CLI it runs on (Claude, Kimi, Grok), standing instructions and an optional monthly budget.
-- **Tasks with threads.** Give a task to an agent. It starts on it right away. Everything said about the task stays on its thread.
+- **Org chart.** Named agents, each with a role, a boss, what it runs on, standing instructions and an optional monthly budget.
+- **Tasks with threads.** Give a task to an agent and it starts right away. Everything said about the task stays on its thread.
 - **Delegation.** An agent hands subtasks to the agents that report to it, and is woken when they finish. Results travel back up the chart.
-- **Talk to agents.** Comment on a task and the agent is woken with what you wrote. It carries on in the same CLI session, so it remembers.
-- **Inbox.** What needs you: questions from agents (approve or deny), work ready to check, stuck tasks, paused agents.
-- **Costs and budgets.** Spend per agent this month (from the CLIs that report cost; Claude does). An agent that reaches its budget is paused.
-- **Live runs.** Every run of every agent and worker, as a tree, with live activity and a Stop button.
+- **Talk to agents.** Comment on a task and the agent is woken with what you wrote, in the same session, so it remembers.
+- **Inbox.** What needs you: questions from agents, work ready to check, stuck tasks, paused agents.
+- **Goals and projects.** Say what you are trying to achieve; agents are told the goal behind each task.
+- **Routines.** The same task given to an agent on a schedule.
+- **Costs and budgets.** Spend per agent this month; an agent that reaches its budget is paused.
+- **Companies.** Separate teams, tasks and goals, with a switcher.
+- **Live runs.** Every run of every agent, as a tree, with live activity and a Stop button.
 
-All of it is a **Crew** entry in the DSH sidebar.
+## What you need
 
-## Try it
+- DSH installed and working (`dsh` 0.2 or newer), with at least one model set up.
+- Node 22 or newer (DSH already needs it).
+- Optional: the `claude`, `kimi` or `grok` command-line tools, signed in, if you want agents to run on those. Without them, agents can run on DSH itself.
 
-A separate copy of DSH with the add-on, which does not touch your normal one:
+## Install
 
-    dsh --profile crew --host 127.0.0.1 --port 3084
+    git clone https://github.com/Colnb83/dsh-crew.git ~/dsh-crew
+    ~/dsh-crew/add-to-web.sh
 
-Open the URL it prints, then click **Crew**.
+Restart DSH. **Crew** is now in the sidebar.
 
-## Add it to your normal DSH
+The script adds the add-on to your normal DSH profile (`~/.dsh/profiles/web`) and keeps a backup of the file it changes next to it (`package.json.bak-crew`). To take it out again:
 
-    ~/dsh-crew/add-to-web.sh          # then restart DSH
-    ~/dsh-crew/add-to-web.sh --remove # to undo
+    ~/dsh-crew/add-to-web.sh --remove
 
-## Using it from the page
+To update later: `cd ~/dsh-crew && git pull`, then restart DSH.
 
-1. **Org → Add agent.** Name, role, who it reports to, which CLI. Model and flags are optional and passed through unchanged.
-2. **Tasks → New task.** Title, details, who gets it.
-3. Watch the thread. Comment to steer. **Accept as done** when you are happy.
-4. **Inbox** shows anything waiting for you.
+## First steps
 
-## Using it from a DSH session (the lead)
+### 1. Add your agents
 
-Every session gets these tools:
+**Crew → Org → Add agent.** Fill in:
+
+| Field | What to put |
+| --- | --- |
+| Name | What you will call it, for example `Builder`. |
+| Role | A few words on what it is for. |
+| Reports to | You, or another agent. This is what builds the hierarchy: an agent can hand work to the agents that report to it. |
+| Runs on | `claude`, `kimi`, `grok`, or `dsh` (DSH itself, on any of its models). **If you leave this at "nothing", tasks will not start the agent by themselves.** |
+| Model | For `dsh`: pick from the list of models your DSH knows, or leave it on your DSH default. For the others: the model name that tool expects, or empty for its default. |
+| Extra flags | Extra options for the command-line tool, for example permission flags. |
+| Standing instructions | How this agent should always work. Added to every task it gets. |
+| Token price | Only for `dsh` agents: what its model costs per million input, cached input and output tokens. Leave empty for a free local model. |
+| Monthly budget | In dollars. When the agent's spend this month reaches it, the agent is paused. |
+
+A simple start: one manager that reports to you, and one or two workers that report to the manager.
+
+### 2. Give one a task
+
+**Crew → Tasks → New task.** Write a title and the details, and choose who gets it. The agent starts straight away.
+
+Click the task to see its thread: what the agent did, what it said, and any subtasks it handed out.
+
+- **Comment** on the thread to steer it. The agent is woken with your comment.
+- **Accept as done** when you are happy with work that is "in review".
+- A comment on a finished task opens it again.
+
+### 3. Keep an eye on the Inbox
+
+**Crew → Inbox** lists what is waiting for you:
+
+- a question from an agent — **Approve** or **Deny**, with a note if you like
+- work ready for you to check
+- tasks that are stuck, and why
+- agents that are paused
+
+### 4. Watch the work live
+
+**Crew → Runs** shows every run as a tree: which session or agent started which. Click one for its live activity. **Stop** ends it and anything it started.
+
+## Using it from a normal DSH session
+
+You do not have to use the Crew page. In any DSH session just say what you want, for example:
+
+> Give Builder a task to tidy the notes folder, and tell me when it is done.
+
+> Start a Kimi worker to review this file.
+
+The session has these tools:
 
 | Tool | Does |
 | --- | --- |
 | `task_create`, `task_update`, `task_get`, `task_list` | Put work on the board for the team, comment on it, follow it. The session is told when a task it created is finished, in review or blocked. |
-| `worker_start`, `worker_wait`, `worker_output`, `worker_stop`, `worker_list` | Quick one-off workers without a task: a CLI plus a prompt, or any shell command. |
+| `worker_start`, `worker_wait`, `worker_output`, `worker_stop`, `worker_list` | Quick one-off workers without a task: a tool plus a prompt, or any shell command. |
+| `goal_list`, `goal_create` | See and add goals. |
+| `company_use` | Switch this session to another company. |
+
+Whatever a session starts shows up on the Crew page under that session.
+
+Adding agents, projects and routines is done on the Crew page.
+
+## Goals and projects
+
+**Crew → Goals → New goal.** A goal says what you are trying to achieve. A goal can sit under a bigger goal.
+
+- When you create a task, choose a goal or project under **It is for**. The agent is then told why the task matters, all the way up the chain of goals.
+- A **project** belongs to a goal and can have a folder. Tasks in the project run in that folder.
+- The Goals page shows how many of each goal's tasks are done.
+
+## Routines
+
+**Crew → Routines.** A routine gives the same task to an agent again and again:
+
+- every so many minutes, or every day at a set time
+- **Run now** makes one straight away
+- **Turn off** pauses it without deleting it
+- a round is skipped while the task from the last round is still being worked on
+
+## Costs and budgets
+
+- Claude reports its own cost, which is used as it is.
+- For an agent that runs on `dsh`, enter the **token price** of its model (dollars per million input, cached input and output tokens) and the cost of each run is worked out from the tokens it used. Leave the prices empty for a free local model.
+- Kimi and Grok do not report tokens or cost, so their runs show no cost.
+- Set a **monthly budget** on an agent and it is paused when it gets there. Raise the budget or press Resume to let it carry on.
+
+## Companies
+
+The picker next to the page title switches company; choose **New company…** to add one. Each company has its own agents, tasks, goals, routines and runs. Sessions start in "Main".
 
 ## What an agent can do while it works
 
-Inside an agent's run these shell commands are available:
+Inside an agent's run these shell commands are available. Agents are told about them; you do not need to type them.
 
     crew comment "progress note"
     crew status done|in_review|blocked --note "why"
     crew task new --to Builder "title" --body "details"    # hand a subtask to a report
-    crew task show T-3        crew tasks
+    crew task show T-3        crew tasks        crew goals
     crew ask "question for the owner"                      # shows in your Inbox
     crew run kimi "one-off helper task"                    # a helper under this run
 
 For Claude agents the add-on allows the `crew` command by default; add your own permission flags under "Extra flags" if the agent needs more.
-
-## Goals, projects, routines and companies
-
-- **Goals.** Say what you are trying to achieve; a goal can sit under a bigger goal. Link a task (or a project) to a goal and the agent is told why its work matters, all the way up the chain. The Goals page shows how many of each goal's tasks are done.
-- **Projects.** A project belongs to a goal and can have a folder. Tasks in the project run in that folder.
-- **Routines.** The same task given to an agent on a schedule: every N minutes, or every day at a time. A round is skipped while the last round's task is still being worked on. "Run now" makes one straight away.
-- **Companies.** The picker next to the page title switches between companies. Each has its own team, tasks, goals, routines and runs. A DSH session starts in "Main" and can switch with the `company_use` tool.
-- **DSH itself as an agent.** Pick `dsh` as what an agent runs on and it works on any model your DSH knows, including a local one that costs nothing. Leave the model empty for your DSH default, or write `provider:model`.
 
 ## Safety rails
 
 - One run per task at a time.
 - Agents that keep waking each other stop after 12 runs without a word from you; the task goes to blocked.
 - A budget pauses the agent, and the task says why.
+- Each run gets its own pass for the `crew` command. It lets the run speak only as itself and stops working when the run ends.
 - The Crew page's data sits behind the same sign-in as the rest of DSH.
+
+Agents run as you, on your machine, with whatever permissions their tool gives them. Treat them as you would any agent with a shell.
+
+## If something does not work
+
+| What you see | What to do |
+| --- | --- |
+| No **Crew** in the sidebar | Restart DSH after running `add-to-web.sh`, then refresh the page. |
+| A task sits there and nothing starts | Open the task: it says why. Most often the agent has nothing under **Runs on**, is paused, or has reached its budget. |
+| A `claude`, `kimi` or `grok` agent fails at once | Run that tool by hand in a terminal to check it is installed and signed in. |
+| A `dsh` agent fails with an unknown model | Open the agent on the Org page and pick the model again from the list. |
 
 ## Where things are kept
 
-`~/.dsh/state/crew/`: `team.json`, `board.json` (tasks and questions), `workers.json` (runs), and one activity log per run in `logs/`.
+`~/.dsh/state/crew/`: `team.json` (agents), `board.json` (tasks, goals, routines, questions), `workers.json` (runs), and one activity log per run in `logs/`. Other companies are in `companies/<name>/` with the same files.
 
 ## Not included
 
 Step-by-step activity for Grok (it shows plain output).
+
+## Licence
+
+MIT.
