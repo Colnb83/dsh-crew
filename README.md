@@ -2,6 +2,8 @@
 
 An add-on for DeepSeek Harness (DSH) that gives it a team of agents, the way Paperclip has one. You stay in DSH; a **Crew** entry appears in its sidebar.
 
+Agents can run on **any model your DSH knows** (local models included), or on the Claude, Codex, Kimi or Grok command-line tools. You can mix them in one company.
+
 - **Org chart.** Named agents, each with a role, a boss, what it runs on, standing instructions and an optional monthly budget.
 - **Tasks with threads.** Give a task to an agent and it starts right away. Everything said about the task stays on its thread.
 - **Delegation.** An agent hands subtasks to the agents that report to it, and is woken when they finish. Results travel back up the chart.
