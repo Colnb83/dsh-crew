@@ -17,7 +17,7 @@ An add-on for DeepSeek Harness (DSH) that gives it a team of agents, the way Pap
 
 - DSH installed and working (`dsh` 0.2 or newer), with at least one model set up.
 - Node 22 or newer (DSH already needs it).
-- Optional: the `claude`, `kimi` or `grok` command-line tools, signed in, if you want agents to run on those. Without them, agents can run on DSH itself.
+- Optional: the `claude`, `kimi`, `grok` or `codex` command-line tools, signed in, if you want agents to run on those. Without them, agents can run on DSH itself.
 
 ## Install
 
@@ -53,11 +53,11 @@ To update later: `cd ~/dsh-crew && git pull`, then restart DSH.
 | Name | What you will call it, for example `Builder`. |
 | Role | A few words on what it is for. |
 | Reports to | You, or another agent. This is what builds the hierarchy: an agent can hand work to the agents that report to it. |
-| Runs on | `claude`, `kimi`, `grok`, or `dsh` (DSH itself, on any of its models). **If you leave this at "nothing", tasks will not start the agent by themselves.** |
+| Runs on | `claude`, `kimi`, `grok`, `codex` (OpenAI Codex), or `dsh` (DSH itself, on any of its models). **If you leave this at "nothing", tasks will not start the agent by themselves.** |
 | Model | For `dsh`: pick from the list of models your DSH knows, or leave it on your DSH default. For the others: the model name that tool expects, or empty for its default. |
 | Extra flags | Extra options for the command-line tool, for example permission flags. |
 | Standing instructions | How this agent should always work. Added to every task it gets. |
-| Token price | Only for `dsh` agents: what its model costs per million input, cached input and output tokens. Leave empty for a free local model. |
+| Token price | For `dsh` and `codex` agents: what its model costs per million input, cached input and output tokens. Leave empty for a free local model. |
 | Monthly budget | In dollars. When the agent's spend this month reaches it, the agent is paused. |
 
 A simple start: one manager that reports to you, and one or two workers that report to the manager.
@@ -167,7 +167,7 @@ Adding agents, projects and routines is done on the Crew page.
 ## Costs and budgets
 
 - Claude reports its own cost, which is used as it is.
-- For an agent that runs on `dsh`, enter the **token price** of its model (dollars per million input, cached input and output tokens) and the cost of each run is worked out from the tokens it used. Leave the prices empty for a free local model.
+- For an agent that runs on `dsh` or `codex`, enter the **token price** of its model (dollars per million input, cached input and output tokens) and the cost of each run is worked out from the tokens it used. Leave the prices empty for a free local model.
 - Kimi and Grok do not report tokens or cost, so their runs show no cost.
 - Set a **monthly budget** on an agent and it is paused when it gets there. Raise the budget or press Resume to let it carry on.
 
@@ -206,7 +206,7 @@ Agents run as you, on your machine, with whatever permissions their tool gives t
 | --- | --- |
 | No **Crew** in the sidebar | Restart DSH after running `add-to-web.sh`, then refresh the page. |
 | A task sits there and nothing starts | Open the task: it says why. Most often the agent has nothing under **Runs on**, is paused, or has reached its budget. |
-| A `claude`, `kimi` or `grok` agent fails at once | Run that tool by hand in a terminal to check it is installed and signed in. |
+| A `claude`, `kimi`, `grok` or `codex` agent fails at once | Run that tool by hand in a terminal to check it is installed and signed in. |
 | A `dsh` agent fails with an unknown model | Open the agent on the Org page and pick the model again from the list. |
 
 ## Where things are kept
@@ -216,6 +216,13 @@ Agents run as you, on your machine, with whatever permissions their tool gives t
 ## Not included
 
 Step-by-step activity for Grok (it shows plain output).
+
+## Codex: not yet proven
+
+Codex support is written from OpenAI's documentation for `codex exec --json` and has not been run against a real Codex account. Two things to expect:
+
+- Codex runs in a sandbox. For an agent to change files, and to use the `crew` command (which talks to DSH on this machine), it will probably need sandbox flags under **Extra flags**, for example `--sandbox workspace-write`. Check Codex's own documentation for what your version needs.
+- If a Codex agent misbehaves, please open an issue with what the run showed.
 
 ## Licence
 
