@@ -87,11 +87,52 @@ Click the task to see its thread: what the agent did, what it said, and any subt
 
 ## Using it from a normal DSH session
 
-You do not have to use the Crew page. In any DSH session just say what you want, for example:
+You do not have to use the Crew page. In any DSH session just say what you want in plain words. The examples below use a company called "Reverse Works" with a Manager and specialists under it; swap in your own company and agent names.
 
-> Give Builder a task to tidy the notes folder, and tell me when it is done.
+**Start a job for a company**
 
-> Start a Kimi worker to review this file.
+> Switch to the Reverse Works company, then give the Manager a task: reverse-engineer and rebuild the program in /path/to/program, rebuilt in Python. Tell me when it is done.
+
+The session switches company, creates the task, and the Manager starts straight away and hands work down to its team. The session is told when the task is finished, in review or stuck, and passes that on to you.
+
+- A session starts in the company called "Main". Name the company first, or the task lands in Main.
+- Once switched, the session stays on that company. A new session starts in Main again.
+
+**Tie the job to a goal**
+
+> In Reverse Works, give the Dissector a task for the goal "Dissect software": take apart the installer in /path/to/installer and write up how it works.
+
+The agent is told the goal behind the task, and the task counts towards that goal on the Goals page.
+
+**Check on progress**
+
+> What is the team working on in Reverse Works right now?
+
+> Show me the thread on task T-3.
+
+**Steer a task that is running**
+
+> Add a comment on T-3: skip the installer, only do the main program.
+
+The agent on that task is woken with your comment and carries on from where it was.
+
+**Accept or send back finished work**
+
+> Mark T-3 as done.
+
+> T-3 is not right: the rebuilt program does not start. Put it back in progress and tell the Rebuilder.
+
+**Quick one-off helpers, no company needed**
+
+> Start a Kimi worker to review this file and tell me what it finds.
+
+> Start three workers, one per folder in /path/to/project, each to list what is in its folder, and wait for all of them.
+
+These are not tasks on the board; they are single runs that show under your session on the Runs page.
+
+**See what there is**
+
+> Which companies, goals and agents do I have?
 
 The session has these tools:
 
