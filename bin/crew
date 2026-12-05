@@ -12,6 +12,8 @@
 //   crew task show T-3        crew tasks
 //   crew ask "question for the owner"
 //   crew goals                the company's goals and projects
+//   crew rule status          what this run has learned from the owner's corrections
+//   crew rule propose --summary "..." --id name --text "the rule"
 const { CREW_URL: url, CREW_TICKET: token, CREW_WORKER_ID: parent, CREW_TASK_ID: currentTask } = process.env
 const fail = message => { console.error(`crew: ${message}`); process.exit(2) }
 const [verb, ...rest] = process.argv.slice(2)
@@ -90,4 +92,30 @@ else if (verb === 'run' || verb === 'sh') {
       if (Date.now() > deadline) { console.log('No answer yet. Set this task to blocked with a note and stop. You will be woken with the answer.'); break }
     }
   } else fail('usage: crew task new --to AGENT "title" | crew task show T-n')
+} else if (verb === 'rule') {
+  // What this run has learned, and how to propose one more rule from a correction the owner just made.
+  const options = {}, words = []
+  for (let i = 0; i < rest.length; i++) {
+    if (['--summary', '--id', '--text', '--title', '--order', '--op', '--agent'].includes(rest[i])) options[rest[i].slice(2)] = rest[++i]
+    else words.push(rest[i])
+  }
+  const what = words[0] ?? 'status'
+  if (what === 'status') {
+    const view = await call(`rules${options.agent ? `?agent=${encodeURIComponent(options.agent)}` : ''}`)
+    console.log(`${view.adoptedSpecId ? `adopted ${view.adoptedSpecId}` : 'nothing adopted yet'} · ${view.sections.length} rule(s), ${view.totalChars} characters, ${view.proposalCount} waiting`)
+    for (const section of view.sections) console.log(`  ${section.id} (${section.chars} chars) ${section.title}`)
+    for (const proposal of view.proposals) console.log(`  waiting ${proposal.id}: ${proposal.summary || '(no summary)'}`)
+    for (const lesson of view.lessons) console.log(`  lesson: ${lesson.text}`)
+  } else if (what === 'propose') {
+    const op = options.op ?? 'add'
+    if (!options.id) fail('crew rule propose --summary "what you got wrong" --id short-name --text "the rule"')
+    if (op !== 'remove' && !options.text) fail('a rule needs --text: the rule itself, imperative and specific')
+    const edit = { op, id: options.id }
+    if (options.title !== undefined) edit.title = options.title
+    if (options.text !== undefined) edit.text = options.text
+    if (options.order !== undefined) edit.order = Number(options.order)
+    const made = await call('rules/propose', 'POST', { summary: options.summary, edits: [edit] })
+    console.log(`${made.created ? 'proposed' : 'already proposed'} ${made.version} · ${made.totalChars} characters once adopted (${made.waiting} waiting for the owner)`)
+    console.log('This is a proposal. It applies to your next run only if the owner adopts it.')
+  } else fail('crew rule status | crew rule propose --summary "..." --id name --text "..." [--op add|update|remove]')
 } else fail(`unknown command ${verb}`)
