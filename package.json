@@ -1,6 +1,7 @@
 {
   "name": "dsh-crew",
   "version": "0.1.0",
+  "license": "MIT",
   "private": true,
   "description": "DSH add-on: start Claude/Kimi/Grok CLI workers as named agents with a boss, and watch the whole tree live on a Crew page in the DSH web UI.",
   "type": "module",
