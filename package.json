@@ -1,6 +1,6 @@
 {
   "name": "dsh-crew",
-  "version": "0.3.0",
+  "version": "0.4.0",
   "license": "MIT",
   "private": true,
   "description": "DSH add-on: an org chart of agents (Claude, Kimi, Grok or DSH itself) with tasks, goals, routines, approvals, budgets and companies, watched live on a Crew page in the DSH web UI.",

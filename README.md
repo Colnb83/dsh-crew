@@ -32,9 +32,9 @@ The script adds the add-on to your normal DSH profile (`~/.dsh/profiles/web`) an
 
 To update later: `cd ~/dsh-crew && git pull`, then restart DSH.
 
-## The quick way: let the builder set it up
+## The quick way: the Company Builder
 
-**Crew → Builder.** Pick the model the builder should run on (any model your DSH knows) and press **Start**. It asks you a few questions, one at a time: what the company is for, its goals, what the agents should run on, anything that should repeat. Then it shows a plan: the agents and who reports to whom, goals, projects, routines and first tasks.
+**Crew → Company Builder** is the first page you see. Pick the model the builder should run on (any model your DSH knows), say what the company should do (or pick an example, such as "Reverse Works", a company that takes software apart and rebuilds it) and press **Start**. It asks you a few questions, one at a time: what the company is for, its goals, what the agents should run on, anything that should repeat. Then it shows a plan: the agents and who reports to whom, goals, projects, routines and first tasks.
 
 - Ask for changes in the chat until the plan is right.
 - **Create this company** makes it as a new company. Nothing is created before you press it.
@@ -133,6 +133,8 @@ Adding agents, projects and routines is done on the Crew page.
 ## Companies
 
 The picker next to the page title switches company; choose **New company…** to add one. Each company has its own agents, tasks, goals, routines and runs. Sessions start in "Main".
+
+**Delete company** (next to the picker) removes the company you are looking at, after asking once. Anything it has running is stopped. Its files are moved to `~/.dsh/state/crew/companies/.deleted/` rather than destroyed, so a mistake can be undone by hand. "Main" cannot be deleted.
 
 ## What an agent can do while it works
 
