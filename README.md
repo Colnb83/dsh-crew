@@ -32,6 +32,16 @@ The script adds the add-on to your normal DSH profile (`~/.dsh/profiles/web`) an
 
 To update later: `cd ~/dsh-crew && git pull`, then restart DSH.
 
+## The quick way: let the builder set it up
+
+**Crew → Builder.** Pick the model the builder should run on (any model your DSH knows) and press **Start**. It asks you a few questions, one at a time: what the company is for, its goals, what the agents should run on, anything that should repeat. Then it shows a plan: the agents and who reports to whom, goals, projects, routines and first tasks.
+
+- Ask for changes in the chat until the plan is right.
+- **Create this company** makes it as a new company. Nothing is created before you press it.
+- Routines are created switched off, so nothing runs on a schedule until you turn it on.
+- First tasks are only given out if you tick the box, because that starts the agents working.
+- **Start over** throws the conversation away.
+
 ## First steps
 
 ### 1. Add your agents
