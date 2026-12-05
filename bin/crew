@@ -1,0 +1,54 @@
+#!/usr/bin/env node
+// `crew` — for a worker that wants helpers of its own. It only works inside a worker the crew started
+// (which sets CREW_URL, CREW_TOKEN and CREW_WORKER_ID). The helper shows up under that worker on the Crew page.
+//
+//   crew run <cli> [--name N] [--role R] [--model M] [--as TEAM_MEMBER] [--cwd DIR] [--no-wait] "<task>" [-- extra cli flags]
+//   crew sh  [--name N] [--role R] "<shell command>"
+//   crew wait <id>      crew stop <id>
+const { CREW_URL: url, CREW_TOKEN: token, CREW_WORKER_ID: parent } = process.env
+const fail = message => { console.error(`crew: ${message}`); process.exit(2) }
+const [verb, ...rest] = process.argv.slice(2)
+if (!verb || verb === '-h' || verb === '--help') {
+  console.log('crew run <cli> [--name N] [--role R] [--model M] [--as MEMBER] [--cwd DIR] [--no-wait] "<task>" [-- extra flags]\ncrew sh [--name N] [--role R] "<shell command>"\ncrew wait <id>\ncrew stop <id>')
+  process.exit(0)
+}
+if (!url || !token || !parent) fail('this command only works inside a worker started by the DSH crew add-on')
+const call = async (path, method = 'GET', body) => {
+  const response = await fetch(`${url}/crew/api/${path}`, { method, headers: { 'x-crew-token': token, ...(body ? { 'content-type': 'application/json' } : {}) }, body: body ? JSON.stringify(body) : undefined })
+  const value = await response.json().catch(() => ({}))
+  if (!response.ok) fail(value.error || `request failed (${response.status})`)
+  return value
+}
+const wait = async id => {
+  for (;;) {
+    const report = await call(`workers/${id}/wait?s=45`)
+    if (report.status !== 'running') {
+      if (report.result) console.log(report.result)
+      if (report.status !== 'done') { console.error(`crew: ${report.name} ${report.status}\n${(report.recent || []).join('\n')}`); process.exit(1) }
+      return
+    }
+  }
+}
+if (verb === 'wait') await wait(rest[0] || fail('which worker?'))
+else if (verb === 'stop') console.log(JSON.stringify(await call(`workers/${rest[0] || fail('which worker?')}/stop`, 'POST')))
+else if (verb === 'run' || verb === 'sh') {
+  const request = { parent, cwd: process.cwd() }
+  const split = rest.indexOf('--')
+  const args = split < 0 ? rest : rest.slice(0, split)
+  if (split >= 0) request.extra_args = rest.slice(split + 1)
+  let noWait = false
+  const words = []
+  for (let i = 0; i < args.length; i++) {
+    const arg = args[i]
+    if (arg === '--no-wait') noWait = true
+    else if (['--name', '--role', '--model', '--as', '--cwd', '--reports-to'].includes(arg)) request[arg.slice(2).replace('-', '_')] = args[++i]
+    else words.push(arg)
+  }
+  if (verb === 'sh') request.command = words.join(' ') || fail('give a shell command')
+  else {
+    if (!request.as) request.cli = words.shift() || fail('say which CLI: claude, kimi or grok')
+    request.prompt = words.join(' ') || fail('give the task in quotes')
+  }
+  const started = await call('start', 'POST', request)
+  if (noWait) console.log(started.id); else await wait(started.id)
+} else fail(`unknown command ${verb}`)

@@ -1,0 +1,5 @@
+# dsh-crew bundle layer: inserts the one plugin. It needs no configuration.
+# Optional config keys: stateDir (default ~/.dsh/state/crew), maxRunning (default 12).
+- insert:
+    - id: dsh-crew
+      name: dsh-crew
