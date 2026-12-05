@@ -14,6 +14,7 @@ Agents can run on **any model your DSH knows** (local models included), or on th
 - **Costs and budgets.** Spend per agent this month; an agent that reaches its budget is paused.
 - **Companies.** Separate teams, tasks and goals, with a switcher.
 - **Live runs.** Every run of every agent, as a tree, with live activity and a Stop button.
+- **The Collective.** The whole company as a live picture: who reports to whom, and who is working right now.
 
 ## What you need
 
@@ -86,6 +87,10 @@ Click the task to see its thread: what the agent did, what it said, and any subt
 ### 4. Watch the work live
 
 **Crew → Runs** shows every run as a tree: which session or agent started which. Click one for its live activity. **Stop** ends it and anything it started.
+
+### 5. Or watch the Collective
+
+**Crew → Collective** draws the company as a live map. Each agent is a node joined to its boss. An agent that is working lights up and spins, the line to its boss flows, and what it is doing shows under its name. Click an agent to open it on the Org page; click an entry in the bottom-left list to open its task.
 
 ## Using it from a normal DSH session
 
