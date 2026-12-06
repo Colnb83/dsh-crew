@@ -1,4 +1,9 @@
-# dsh-crew
+# dsh-crew (deprecated)
+
+> **This project is deprecated.** It has been renamed and continues as **The Collective**:
+> https://github.com/Colnb83/The-Collective
+>
+> All new work (the redesigned page, voice, the extra looks) happens there. This repository is no longer updated.
 
 An add-on for DeepSeek Harness (DSH) that gives it a team of agents, the way Paperclip has one. You stay in DSH; a **Crew** entry appears in its sidebar.
 
